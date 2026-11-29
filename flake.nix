@@ -36,6 +36,7 @@
       overlays = import ./overlays { };
       overlaysList = with overlays; [
         chapterz
+        chapterz-narrators
       ];
     in
     flake-utils.lib.eachDefaultSystem (
@@ -58,10 +59,15 @@
             program = pkgs.lib.getExe pkgs.chapterz;
             meta.description = "Print the chapters for an audiobook";
           };
+          chapterz-narrators = {
+            type = "app";
+            program = pkgs.lib.getExe pkgs.chapterz-narrators;
+            meta.description = "Find which audiobook tracks each narrator or guest voice appears on";
+          };
           default = self.apps.${system}.chapterz;
         };
         checks = {
-          inherit (pkgs) chapterz;
+          inherit (pkgs) chapterz chapterz-narrators;
         };
         devShells.default = pkgs.mkShellNoCC {
           inherit (pre-commit) shellHook;
@@ -84,7 +90,7 @@
         };
         formatter = treefmtEval.config.build.wrapper;
         packages = {
-          inherit (pkgs) chapterz;
+          inherit (pkgs) chapterz chapterz-narrators;
           default = pkgs.chapterz;
         };
       }

@@ -70,6 +70,37 @@ The example to embed chapters for the file `Piranesi.m4b` from the MusicBrainz R
 nu embed-chapterz.nu Piranesi.m4b 9219a403-d530-4f4d-ab4a-19e4be647a0e
 ----
 
+=== Transcribing Chapter Headings
+
+When an M4B only has generic chapter names like _Track 001_, the narrator usually reads the real headings aloud.
+The `transcribe-chapter-starts.nu` script transcribes the opening seconds of every chapter with https://github.com/ggml-org/whisper.cpp[whisper.cpp] and prints one tab-separated line per chapter with its number, current title, and transcript.
+It requires a whisper.cpp model such as https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-base.en.bin[ggml-base.en.bin].
+The Nix package provides ffmpeg, tone, and whisper.cpp for it.
+
+[,sh]
+----
+nu transcribe-chapter-starts.nu book.m4b --model ggml-base.en.bin
+----
+
+Use `--chapters 1,5,12` to transcribe only some chapters and `--full` to transcribe whole chapters, such as the opening and closing credits.
+
+=== Finding Narrators
+
+`chapterz-narrators`, in the `narrators` directory, finds the tracks on which each narrator or guest voice appears, such as an actor reading the footnotes or voicing a single character.
+It compares speaker embeddings of the whole audiobook against short reference clips of each voice and transcribes every match for verification.
+It's a Python package with heavy dependencies, including PyTorch, so it's packaged separately from `chapterz`.
+
+[,sh]
+----
+nix run .#chapterz-narrators -- prepare book.m4b work
+nix run .#chapterz-narrators -- embed work
+# Write work/anchors.json with reference spans for each voice.
+nix run .#chapterz-narrators -- analyze work
+nix run .#chapterz-narrators -- verify work work/candidates_0.10.json --model ggml-medium.en.bin
+----
+
+The `audiobook-narrators` Claude Code skill in `.claude/skills` describes the whole workflow, including choosing reference clips.
+
 == A Little More Detail
 
 Unfortunately, MusicBrainz doesn't support down to the millisecond level in their editor yet.
