@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chapterz-narrators"
+version = "0.1.0"
+description = "Find which audiobook tracks each narrator or guest voice appears on"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy",
+  "scikit-learn",
+  "silero-vad",
+  "soundfile",
+  "speechbrain",
+  "torch",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+chapterz-narrators = "chapterz_narrators.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "N", "NPY", "PL", "RUF", "SIM", "UP", "W"]
+ignore = [
+  "PLR0913", # Detection functions take several tuning parameters.
+  "PLR2004", # Magic values are fine in tests and thresholds.
+]
+
+[tool.ruff.lint.per-file-ignores]
+# torch and speechbrain are imported only by the subcommands that need them, so analyze/verify start fast.
+"src/chapterz_narrators/cli.py" = ["PLC0415"]

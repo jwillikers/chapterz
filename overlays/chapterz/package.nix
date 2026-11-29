@@ -1,9 +1,11 @@
 {
+  ffmpeg,
   lib,
   makeWrapper,
   nushell,
   stdenvNoCC,
   tone,
+  whisper-cpp,
 }:
 if lib.versionOlder nushell.version "0.99" then
   throw "chapterz is not available for Nushell ${nushell.version}"
@@ -31,12 +33,12 @@ else
 
     installPhase = ''
       runHook preInstall
-      install -D --mode=0755 --target-directory=$out/bin chapterz.nu embed-chapterz.nu
+      install -D --mode=0755 --target-directory=$out/bin chapterz.nu embed-chapterz.nu transcribe-chapter-starts.nu
       runHook postInstall
     '';
 
     postFixup = ''
-      for f in $out/bin/* ; do
+      for f in $out/bin/chapterz.nu $out/bin/embed-chapterz.nu ; do
         wrapProgram $f \
           --prefix PATH : ${
             lib.makeBinPath [
@@ -44,6 +46,14 @@ else
             ]
           }
       done
+      wrapProgram $out/bin/transcribe-chapter-starts.nu \
+        --prefix PATH : ${
+          lib.makeBinPath [
+            ffmpeg
+            tone
+            whisper-cpp
+          ]
+        }
     '';
 
     meta = {

@@ -3,6 +3,7 @@
 use std assert
 
 use chapterz.nu *
+use transcribe-chapter-starts.nu *
 
 def test_lengths_to_start_offsets [] {
   assert equal ([] | lengths_to_start_offsets) []
@@ -942,6 +943,43 @@ def test_format_chapters [] {
   test_format_chapters_empty
 }
 
+def test_parse_chapter_list [] {
+  assert equal ("" | parse_chapter_list) []
+  assert equal ("  " | parse_chapter_list) []
+  assert equal ("7" | parse_chapter_list) [7]
+  assert equal ("1,5,12" | parse_chapter_list) [1 5 12]
+  assert equal (" 1, 5 ,12 " | parse_chapter_list) [1 5 12]
+  assert error {|| "1,x" | parse_chapter_list }
+}
+
+def test_chapter_selected [] {
+  assert (1 | chapter_selected [])
+  assert (5 | chapter_selected [1 5])
+  assert not (6 | chapter_selected [1 5])
+}
+
+def test_clip_window [] {
+  # The lead-in starts the clip before the chapter marker.
+  assert equal ({start: 150000 length: 52000} | clip_window) {start: 147.0 length: 28.0}
+  assert equal ({start: 150000 length: 52000} | clip_window --seconds 10 --lead-in 0) {start: 150.0 length: 10.0}
+  # The first chapter can't start before the file does, so the clip is shorter instead.
+  assert equal ({start: 0 length: 150000} | clip_window) {start: 0.0 length: 25.0}
+  assert equal ({start: 1500 length: 150000} | clip_window --lead-in 3) {start: 0.0 length: 26.5}
+  # A full clip covers the whole chapter plus the lead-in.
+  assert equal ({start: 150000 length: 52000} | clip_window --full) {start: 147.0 length: 55.0}
+  assert equal ({start: 150000 length: 52000} | clip_window --full --seconds 5) {start: 147.0 length: 55.0}
+}
+
+def test_clean_transcript [] {
+  assert equal ("" | clean_transcript) ""
+  assert equal ("  Chapter One.  \n\n   The Dragon.\n" | clean_transcript) "Chapter One. The Dragon."
+}
+
+def test_format_transcript_line [] {
+  assert equal (" Part one.\n Where the dragons went.\n" | format_transcript_line 2 "Part 1") "2\tPart 1\tPart one. Where the dragons went."
+  assert equal ("" | format_transcript_line 121 "Closing Credits") "121\tClosing Credits\t"
+}
+
 def main [] {
   let tests = [
     {name: "lengths_to_start_offsets" test: {|| test_lengths_to_start_offsets }}
@@ -959,6 +997,11 @@ def main [] {
     {name: "parse_chapter_title" test: {|| test_parse_chapter_title }}
     {name: "combine_chapter_parts" test: {|| test_combine_chapter_parts }}
     {name: "format_chapters" test: {|| test_format_chapters }}
+    {name: "parse_chapter_list" test: {|| test_parse_chapter_list }}
+    {name: "chapter_selected" test: {|| test_chapter_selected }}
+    {name: "clip_window" test: {|| test_clip_window }}
+    {name: "clean_transcript" test: {|| test_clean_transcript }}
+    {name: "format_transcript_line" test: {|| test_format_transcript_line }}
   ]
   let failures = $tests | each {|t|
     try {
