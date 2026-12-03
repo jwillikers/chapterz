@@ -57,13 +57,14 @@ python3Packages.buildPythonApplication {
   pythonImportsCheck = [ "chapterz_narrators" ];
 
   makeWrapperArgs = [
-    "--prefix PATH : ${
-      lib.makeBinPath [
-        ffmpeg
-        tone
-        whisper-cpp
-      ]
-    }"
+    "--prefix"
+    "PATH"
+    ":"
+    (lib.makeBinPath [
+      ffmpeg
+      tone
+      whisper-cpp
+    ])
   ];
 
   meta = {
