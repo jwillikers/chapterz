@@ -37,6 +37,7 @@ target-version = "py311"
 select = ["B", "E", "F", "I", "N", "NPY", "PL", "RUF", "SIM", "UP", "W"]
 ignore = [
   "PLR0913", # Detection functions take several tuning parameters.
+  "PLR0917", # Likewise for positional parameters.
   "PLR2004", # Magic values are fine in tests and thresholds.
 ]
 

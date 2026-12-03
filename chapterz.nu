@@ -2,7 +2,7 @@
 
 # todo Add a flag to combine chapters split into multiple parts.
 
-use std log
+use std/log
 
 export const chapterz_version = "0.0.1"
 export const user_agent = $"chapterz/($chapterz_version) \( https://github.com/jwillikers/chapterz \)"

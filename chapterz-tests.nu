@@ -1,6 +1,6 @@
 #!/usr/bin/env nu
 
-use std assert
+use std/assert
 
 use chapterz.nu *
 use transcribe-chapter-starts.nu *
